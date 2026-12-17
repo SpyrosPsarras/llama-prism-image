@@ -3,9 +3,7 @@ name: build-llama-prism
 on:
   push:
     branches: [main]
-    paths: ['images/llama-prism/**', '.github/workflows/build-llama-prism.yml']
   pull_request:
-    paths: ['images/llama-prism/**', '.github/workflows/build-llama-prism.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +27,9 @@ jobs:
           release=$(awk -F'=' '/^ARG PRISM_RELEASE=/ {print $2}' images/llama-prism/Dockerfile)
           [[ "$release" =~ ^prism-b[0-9]+-[0-9a-f]+$ ]]
           echo "release=$release" >> "$GITHUB_OUTPUT"
+
+      - name: Test the checksum sync Renovate runs after a release bump
+        run: bash images/llama-prism/test-sync-checksum.sh
 
       - name: Verify the image before publishing anything
         env:
