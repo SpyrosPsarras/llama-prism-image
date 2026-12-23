@@ -1,0 +1,71 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "hostRules": [
+    {
+      "description": "ghcr.io answers 429 when Renovate pages through huge tag lists quickly (immich-machine-learning has over 200,000 tags, read 1,000 per request), and Renovate reports that as no-result, so immich and the linuxserver *arr images got no updates. At 1 request per second, 235 pages in a row returned no 429 on 2026-12-03, but 31 of 239 did on 2026-12-23, so cachePrivatePackages in 2-k3s/12.renovate/values.yaml keeps the last good list for failed lookups.",
+      "matchHost": "ghcr.io",
+      "maxRequestsPerSecond": 1
+    }
+  ],
+  "timezone": "Europe/Athens",
+  "schedule": [
+    "after 2am and before 6am"
+  ],
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 15,
+  "rebaseWhen": "conflicted",
+  "labels": [
+    "renovate"
+  ],
+  "commitMessagePrefix": "[renovate]",
+  "automerge": true,
+  "platformAutomerge": true,
+  "packageRules": [
+    {
+      "description": "PrismML llama.cpp release behind images/llama-prism. Auto-merges by owner decision. sync-checksum.sh copies the CUDA 12.8 asset's SHA-256 from GitHub's release API into PRISM_SHA256, and build-llama-prism checks the build number. A merge publishes ghcr.io/spyrospsarras/llama-prism with the release as its tag.",
+      "matchPackageNames": [
+        "PrismML-Eng/llama.cpp"
+      ],
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": [
+          "bash images/llama-prism/sync-checksum.sh"
+        ],
+        "fileFilters": [
+          "images/llama-prism/Dockerfile"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "The llama-prism base stays on CUDA 12: the PrismML asset is the CUDA 12.8 build and loads libcudart.so.12.",
+      "matchPackageNames": [
+        "nvidia/cuda"
+      ],
+      "matchFileNames": [
+        "images/llama-prism/Dockerfile"
+      ],
+      "allowedVersions": "<13"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "PRISM_RELEASE in images/llama-prism/Dockerfile follows PrismML's llama.cpp fork releases (prism-b<build>-<commit>).",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^images/llama-prism/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG PRISM_RELEASE=(?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "PrismML-Eng/llama.cpp",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^prism-b(?<patch>\\d+)-[0-9a-f]+$"
+    }
+  ]
+}
