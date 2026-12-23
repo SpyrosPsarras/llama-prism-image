@@ -5,7 +5,7 @@
 # together by hand.
 FROM nvidia/cuda:12.9.2-runtime-ubuntu24.04@sha256:6d2a0dabc50c3bf14d27fc66822b6b1f94a325807ace17bd1997762307790587
 
-LABEL org.opencontainers.image.source=https://github.com/SpyrosPsarras/epaflix
+LABEL org.opencontainers.image.source=https://github.com/SpyrosPsarras/llama-prism-image
 
 ARG PRISM_RELEASE=prism-b12389-d9963a7
 ARG PRISM_SHA256=5b6910c01daa2d0ec0b35e53e512abd8132bae87232d9033195415de40bb727d
